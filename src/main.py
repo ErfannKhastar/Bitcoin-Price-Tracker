@@ -9,15 +9,19 @@ performance metrics.
 import os
 import sys
 import json
+from pathlib import Path
 from requests import Session
 from datetime import datetime
 from dotenv import load_dotenv
 from requests.exceptions import ConnectionError, Timeout, TooManyRedirects
 from PyQt6 import uic
 from PyQt6.QtWidgets import QMainWindow, QApplication
+from PyQt6.QtGui import QPixmap
 
 
-load_dotenv()
+BASE_DIR = Path(__file__).resolve().parent
+
+load_dotenv(BASE_DIR.parent / ".env")
 
 
 class UI(QMainWindow):
@@ -36,9 +40,12 @@ class UI(QMainWindow):
         """
         super(UI, self).__init__()
 
-        uic.loadUi("main.ui", self)
+        uic.loadUi(BASE_DIR / "main.ui", self)
 
         self.setWindowTitle("Bitcoin Price Tracker")
+
+        pixmap = QPixmap(str(BASE_DIR / "btc.png"))
+        self.pic_label.setPixmap(pixmap)
 
         self.update_Button.clicked.connect(self.update_price)
 
@@ -95,6 +102,8 @@ class UI(QMainWindow):
         except (ConnectionError, Timeout, TooManyRedirects) as e:
             print(e)
 
-app = QApplication(sys.argv)
-UIWindow = UI()
-app.exec()
+
+if __name__ == '__main__':
+    app = QApplication(sys.argv)
+    UIWindow = UI()
+    sys.exit(app.exec())
